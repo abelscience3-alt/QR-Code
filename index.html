@@ -1,0 +1,282 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Studio - Professional QR Generator</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-950/50 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-gradient-to-tr from-indigo-500 to-purple-500 p-2.5 rounded-xl text-white shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid font-bold fa-qrcode text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">QR Studio</h1>
+          <p class="text-xs text-slate-400">Generate & Custom QR Codes</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="clear-all-btn" class="text-xs text-slate-400 hover:text-rose-400 transition flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-800 hover:border-rose-900/50">
+          <i class="fa-solid fa-trash-can"></i> Reset App
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Column: Input Form & Design Controls -->
+    <div class="lg:col-span-7 flex flex-col gap-6">
+
+      <!-- Input Data Section -->
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl backdrop-blur-sm">
+        <h2 class="text-sm uppercase tracking-wider text-slate-400 font-bold mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square text-indigo-400"></i> 1. Select Type & Enter Data
+        </h2>
+
+        <!-- Type Selector Tabs -->
+        <div class="grid grid-cols-4 gap-2 mb-5 p-1 bg-slate-900/70 rounded-xl border border-slate-800" id="type-tabs">
+          <button data-type="text" class="tab-btn active flex flex-col sm:flex-row items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium transition-all">
+            <i class="fa-solid fa-link text-sm"></i> <span>URL / Text</span>
+          </button>
+          <button data-type="wifi" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
+            <i class="fa-solid fa-wifi text-sm"></i> <span>Wi-Fi</span>
+          </button>
+          <button data-type="vcard" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
+            <i class="fa-solid fa-address-card text-sm"></i> <span>vCard</span>
+          </button>
+          <button data-type="email" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">
+            <i class="fa-solid fa-envelope text-sm"></i> <span>Email</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Form Fields -->
+        <div id="form-container">
+
+          <!-- Text/URL Form -->
+          <div id="form-text" class="input-form space-y-3">
+            <label class="block text-xs font-medium text-slate-300">URL or Any Text Content</label>
+            <textarea id="input-text" rows="4" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition text-slate-100 placeholder-slate-500" placeholder="https://example.com or enter custom text here..."></textarea>
+          </div>
+
+          <!-- WiFi Form -->
+          <div id="form-wifi" class="input-form hidden space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Network Name (SSID)</label>
+              <input type="text" id="wifi-ssid" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="Home WiFi">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Password</label>
+                <input type="password" id="wifi-pass" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="••••••••">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Encryption</label>
+                <select id="wifi-enc" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100">
+                  <option value="WPA">WPA / WPA2 / WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">None (Open)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- vCard Form -->
+          <div id="form-vcard" class="input-form hidden space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">First Name</label>
+                <input type="text" id="vcard-fn" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="John">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Last Name</label>
+                <input type="text" id="vcard-ln" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="Doe">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Phone</label>
+                <input type="tel" id="vcard-phone" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="+1 234 567 890">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Email</label>
+                <input type="email" id="vcard-email" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="john@example.com">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Company / Organization</label>
+              <input type="text" id="vcard-org" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="Acme Corp">
+            </div>
+          </div>
+
+          <!-- Email Form -->
+          <div id="form-email" class="input-form hidden space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Recipient Email</label>
+              <input type="email" id="email-to" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="contact@domain.com">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Subject</label>
+              <input type="text" id="email-sub" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="Inquiry about services">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1">Body</label>
+              <textarea id="email-body" rows="3" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 outline-none text-slate-100" placeholder="Hello, I would like to..."></textarea>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Customization Controls -->
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl backdrop-blur-sm space-y-4">
+        <h2 class="text-sm uppercase tracking-wider text-slate-400 font-bold flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-indigo-400"></i> 2. Customize Style
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Colors -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Foreground Color</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="fg-color" value="#000000" class="w-10 h-10 rounded-lg cursor-pointer bg-transparent border-0">
+                <input type="text" id="fg-color-hex" value="#000000" class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-slate-200">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Background Color</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="bg-color" value="#ffffff" class="w-10 h-10 rounded-lg cursor-pointer bg-transparent border-0">
+                <input type="text" id="bg-color-hex" value="#ffffff" class="flex-1 bg-slate-900/80 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono uppercase text-slate-200">
+              </div>
+            </div>
+          </div>
+
+          <!-- Quality & Center Image -->
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Error Correction Level</label>
+              <select id="ecc-level" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl p-2 text-xs focus:ring-2 focus:ring-indigo-500 text-slate-200">
+                <option value="L">Low (~7%)</option>
+                <option value="M">Medium (~15%)</option>
+                <option value="Q">Quartile (~25%)</option>
+                <option value="H" selected>High (~30% - Best for Logos)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-300 mb-1.5">Center Logo Overlay (Optional)</label>
+              <div class="relative">
+                <input type="file" id="logo-input" accept="image/*" class="hidden">
+                <button type="button" onclick="document.getElementById('logo-input').click()" class="w-full bg-slate-900/80 hover:bg-slate-900 border border-slate-700 border-dashed rounded-xl py-2 px-3 text-xs text-slate-300 flex items-center justify-center gap-2 transition">
+                  <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
+                  <span id="logo-file-name">Upload Logo Image</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Size Slider -->
+        <div class="pt-2 border-t border-slate-700/50">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-300 font-medium">Resolution Size</span>
+            <span id="size-value" class="text-indigo-400 font-mono font-bold">300 x 300 px</span>
+          </div>
+          <input type="range" id="qr-size" min="150" max="1000" step="10" value="300" class="w-full h-1.5 bg-slate-900 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Column: Live Preview & History -->
+    <div class="lg:col-span-5 flex flex-col gap-6">
+
+      <!-- Dynamic QR Preview Card -->
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-6 shadow-xl backdrop-blur-sm flex flex-col items-center justify-center text-center relative overflow-hidden">
+        
+        <div class="w-full flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <i class="fa-solid fa-eye text-emerald-400"></i> Live Preview
+          </span>
+          <span id="status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Ready
+          </span>
+        </div>
+
+        <!-- Hidden canvas for QRCodeJS fallback rendering -->
+        <div id="qrcode-hidden" class="hidden"></div>
+
+        <!-- Main Display Canvas container -->
+        <div class="relative p-4 bg-white/5 border border-slate-700/50 rounded-2xl shadow-inner flex items-center justify-center my-2 group">
+          <canvas id="qr-canvas" class="max-w-full h-auto rounded-lg shadow-md transition-all duration-300"></canvas>
+          
+          <!-- Empty State Overlay -->
+          <div id="empty-state" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 rounded-2xl p-4 text-center">
+            <i class="fa-solid fa-qrcode text-4xl text-slate-600 mb-2"></i>
+            <p class="text-xs text-slate-400 font-medium">Enter details above to view QR code</p>
+          </div>
+        </div>
+
+        <!-- Download & Export Action Buttons -->
+        <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+          <button id="download-png-btn" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-medium py-2.5 px-4 rounded-xl shadow-lg shadow-indigo-600/30 transition text-sm">
+            <i class="fa-solid fa-download"></i> Download PNG
+          </button>
+          
+          <button id="copy-btn" class="flex items-center justify-center gap-2 bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-slate-100 font-medium py-2.5 px-4 rounded-xl transition text-sm">
+            <i class="fa-solid fa-copy"></i> Copy Image
+          </button>
+        </div>
+
+        <div class="w-full mt-2">
+          <button id="download-svg-btn" class="w-full text-xs text-slate-400 hover:text-indigo-300 py-1 flex items-center justify-center gap-1">
+            <i class="fa-solid fa-file-code"></i> Download as SVG Vector
+          </button>
+        </div>
+      </div>
+
+      <!-- History Section -->
+      <div class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-5 shadow-xl backdrop-blur-sm flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Recent QR History
+          </h3>
+          <button id="clear-history-btn" class="text-[11px] text-slate-400 hover:text-rose-400 transition">Clear History</button>
+        </div>
+
+        <!-- History List Container -->
+        <div id="history-container" class="space-y-2 overflow-y-auto max-h-48 pr-1 custom-scrollbar flex-1">
+          <!-- Items will be populated dynamically -->
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-msg" class="text-xs font-medium">Notification message</span>
+  </div>
+
+  <!-- Custom JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
