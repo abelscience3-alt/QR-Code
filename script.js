@@ -1,21 +1,20 @@
-// script.js
-
-// State Management
+// Application State
 const state = {
   activeType: 'text',
-  colorDark: '#000000',
-  colorLight: '#ffffff',
-  size: 300,
+  colorDark: '#090D16',
+  colorLight: '#FFFFFF',
+  size: 400,
   correctLevel: 'H',
   logoImg: null,
-  history: JSON.parse(localStorage.getItem('qr_history') || '[]')
+  history: JSON.parse(localStorage.getItem('qr_studio_history') || '[]')
 };
 
-// DOM Element References
+// DOM References
 const elements = {
   tabs: document.querySelectorAll('#type-tabs button'),
   forms: document.querySelectorAll('.input-form'),
   inputText: document.getElementById('input-text'),
+  charCount: document.getElementById('char-count'),
   wifiSsid: document.getElementById('wifi-ssid'),
   wifiPass: document.getElementById('wifi-pass'),
   wifiEnc: document.getElementById('wifi-enc'),
@@ -31,13 +30,16 @@ const elements = {
   fgHex: document.getElementById('fg-color-hex'),
   bgColor: document.getElementById('bg-color'),
   bgHex: document.getElementById('bg-color-hex'),
+  themeSwatches: document.querySelectorAll('.theme-swatch'),
   eccLevel: document.getElementById('ecc-level'),
   qrSize: document.getElementById('qr-size'),
   sizeValue: document.getElementById('size-value'),
   logoInput: document.getElementById('logo-input'),
+  logoTriggerBtn: document.getElementById('logo-trigger-btn'),
+  removeLogoBtn: document.getElementById('remove-logo-btn'),
   logoFileName: document.getElementById('logo-file-name'),
   qrCanvas: document.getElementById('qr-canvas'),
-  hiddenQr: document.getElementById('qrcode-hidden'),
+  payloadTypeBadge: document.getElementById('payload-type-badge'),
   downloadPngBtn: document.getElementById('download-png-btn'),
   downloadSvgBtn: document.getElementById('download-svg-btn'),
   copyBtn: document.getElementById('copy-btn'),
@@ -50,19 +52,21 @@ const elements = {
   toastIcon: document.getElementById('toast-icon')
 };
 
-// QRCode Generator Instance Helper
-let qrcodeInstance = null;
-
-// Initialization
+// Initialize App
 document.addEventListener('DOMContentLoaded', () => {
   setupEventListeners();
   renderHistory();
   generateQR();
 });
 
-// Setup All Event Listeners
 function setupEventListeners() {
-  // Tab Switcher
+  const badgeLabels = {
+    text: 'URL / TEXT',
+    wifi: 'WI-FI NETWORK',
+    vcard: 'CONTACT CARD',
+    email: 'EMAIL MESSAGE'
+  };
+
   elements.tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       elements.tabs.forEach(t => {
@@ -73,6 +77,8 @@ function setupEventListeners() {
       tab.classList.remove('text-slate-400');
 
       state.activeType = tab.dataset.type;
+      elements.payloadTypeBadge.textContent = badgeLabels[state.activeType] || 'QR CODE';
+
       elements.forms.forEach(form => form.classList.add('hidden'));
       document.getElementById(`form-${state.activeType}`).classList.remove('hidden');
 
@@ -80,7 +86,10 @@ function setupEventListeners() {
     });
   });
 
-  // Input Listeners for real-time generation
+  elements.inputText.addEventListener('input', () => {
+    elements.charCount.textContent = `${elements.inputText.value.length} chars`;
+  });
+
   const inputs = [
     elements.inputText, elements.wifiSsid, elements.wifiPass, elements.wifiEnc,
     elements.vcardFn, elements.vcardLn, elements.vcardPhone, elements.vcardEmail, elements.vcardOrg,
@@ -88,68 +97,112 @@ function setupEventListeners() {
   ];
 
   inputs.forEach(input => {
-    input.addEventListener('input', debounce(generateQR, 200));
+    input.addEventListener('input', debounce(generateQR, 150));
   });
 
-  // Style Customization Listeners
+  // Quick Theme Swatches
+  elements.themeSwatches.forEach(swatch => {
+    swatch.addEventListener('click', () => {
+      const fg = swatch.dataset.fg;
+      const bg = swatch.dataset.bg;
+
+      state.colorDark = fg;
+      state.colorLight = bg;
+      elements.fgColor.value = fg;
+      elements.fgHex.value = fg;
+      elements.bgColor.value = bg;
+      elements.bgHex.value = bg;
+
+      elements.themeSwatches.forEach(s => s.classList.remove('ring-2', 'ring-indigo-500', 'ring-offset-2', 'ring-offset-[#0E121B]'));
+      swatch.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-2', 'ring-offset-[#0E121B]');
+
+      generateQR();
+    });
+  });
+
+  // Foreground Color Sync
   elements.fgColor.addEventListener('input', (e) => {
-    state.colorDark = e.target.value;
-    elements.fgHex.value = e.target.value;
+    state.colorDark = e.target.value.toUpperCase();
+    elements.fgHex.value = state.colorDark;
     generateQR();
   });
 
   elements.fgHex.addEventListener('input', (e) => {
-    if (/^#[0-9A-F]{6}$/i.test(e.target.value)) {
-      state.colorDark = e.target.value;
-      elements.fgColor.value = e.target.value;
+    let val = e.target.value.trim();
+    if (!val.startsWith('#')) val = '#' + val;
+    if (/^#[0-9A-F]{6}$/i.test(val)) {
+      state.colorDark = val.toUpperCase();
+      elements.fgColor.value = state.colorDark;
       generateQR();
     }
   });
 
+  // Background Color Sync
   elements.bgColor.addEventListener('input', (e) => {
-    state.colorLight = e.target.value;
-    elements.bgHex.value = e.target.value;
+    state.colorLight = e.target.value.toUpperCase();
+    elements.bgHex.value = state.colorLight;
     generateQR();
   });
 
   elements.bgHex.addEventListener('input', (e) => {
-    if (/^#[0-9A-F]{6}$/i.test(e.target.value)) {
-      state.colorLight = e.target.value;
-      elements.bgColor.value = e.target.value;
+    let val = e.target.value.trim();
+    if (!val.startsWith('#')) val = '#' + val;
+    if (/^#[0-9A-F]{6}$/i.test(val)) {
+      state.colorLight = val.toUpperCase();
+      elements.bgColor.value = state.colorLight;
       generateQR();
     }
   });
 
+  // Error Correction & Size
   elements.eccLevel.addEventListener('change', (e) => {
     state.correctLevel = e.target.value;
     generateQR();
   });
 
   elements.qrSize.addEventListener('input', (e) => {
-    state.size = parseInt(e.target.value);
-    elements.sizeValue.textContent = `${state.size} x ${state.size} px`;
-    debounce(generateQR, 100)();
+    state.size = parseInt(e.target.value, 10);
+    elements.sizeValue.textContent = `${state.size} × ${state.size} px`;
+    debounce(generateQR, 60)();
   });
 
-  // Logo Overlay Listener
+  // Logo Upload & Removal
+  elements.logoTriggerBtn.addEventListener('click', () => elements.logoInput.click());
+
   elements.logoInput.addEventListener('change', (e) => {
     const file = e.target.files[0];
-    if (file) {
-      elements.logoFileName.textContent = file.name;
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const img = new Image();
-        img.onload = () => {
-          state.logoImg = img;
-          generateQR();
-        };
-        img.src = event.target.result;
+    if (!file) return;
+
+    elements.logoFileName.textContent = file.name;
+    elements.removeLogoBtn.classList.remove('hidden');
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        state.logoImg = img;
+        if (state.correctLevel !== 'H') {
+          state.correctLevel = 'H';
+          elements.eccLevel.value = 'H';
+        }
+        generateQR();
+        showToast('Logo added to QR center');
       };
-      reader.readAsDataURL(file);
-    }
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
   });
 
-  // Button Actions
+  elements.removeLogoBtn.addEventListener('click', () => {
+    state.logoImg = null;
+    elements.logoInput.value = '';
+    elements.logoFileName.textContent = 'Add Center Logo';
+    elements.removeLogoBtn.classList.add('hidden');
+    generateQR();
+    showToast('Logo removed');
+  });
+
+  // Export & Utility Actions
   elements.downloadPngBtn.addEventListener('click', downloadPNG);
   elements.downloadSvgBtn.addEventListener('click', downloadSVG);
   elements.copyBtn.addEventListener('click', copyToClipboard);
@@ -157,18 +210,19 @@ function setupEventListeners() {
   elements.clearHistoryBtn.addEventListener('click', clearHistory);
 }
 
-// Compute QR Payload string based on active tab
+// Build QR Data String
 function getPayload() {
   switch (state.activeType) {
     case 'text':
       return elements.inputText.value.trim() || 'https://example.com';
-    case 'wifi':
+    case 'wifi': {
       const ssid = elements.wifiSsid.value.trim();
       if (!ssid) return '';
       const pass = elements.wifiPass.value;
       const enc = elements.wifiEnc.value;
       return `WIFI:S:${ssid};T:${enc};P:${pass};;`;
-    case 'vcard':
+    }
+    case 'vcard': {
       const fn = elements.vcardFn.value.trim();
       const ln = elements.vcardLn.value.trim();
       if (!fn && !ln) return '';
@@ -176,18 +230,20 @@ function getPayload() {
       const email = elements.vcardEmail.value.trim();
       const org = elements.vcardOrg.value.trim();
       return `BEGIN:VCARD\nVERSION:3.0\nN:${ln};${fn};;;\nFN:${fn} ${ln}\nORG:${org}\nTEL:${phone}\nEMAIL:${email}\nEND:VCARD`;
-    case 'email':
+    }
+    case 'email': {
       const to = elements.emailTo.value.trim();
       if (!to) return '';
       const sub = encodeURIComponent(elements.emailSub.value.trim());
       const body = encodeURIComponent(elements.emailBody.value.trim());
       return `mailto:${to}?subject=${sub}&body=${body}`;
+    }
     default:
       return '';
   }
 }
 
-// Core function to generate & draw QR Code
+// Synchronous, Direct-to-Canvas QR Renderer (100% Mobile & Desktop Compatible)
 function generateQR() {
   const payload = getPayload();
 
@@ -197,107 +253,76 @@ function generateQR() {
   }
   elements.emptyState.classList.add('hidden');
 
-  // Clear hidden element
-  elements.hiddenQr.innerHTML = '';
+  const canvas = elements.qrCanvas;
 
-  // Map ECC level
-  const eccMap = {
-    'L': QRCode.CorrectLevel.L,
-    'M': QRCode.CorrectLevel.M,
-    'Q': QRCode.CorrectLevel.Q,
-    'H': QRCode.CorrectLevel.H
-  };
-
-  // Generate QR in DOM via QRCode.js
-  qrcodeInstance = new QRCode(elements.hiddenQr, {
-    text: payload,
-    width: state.size,
-    height: state.size,
-    colorDark: state.colorDark,
-    colorLight: state.colorLight,
-    correctLevel: eccMap[state.correctLevel]
+  // Render synchronously directly onto the visible canvas using QRious
+  new QRious({
+    element: canvas,
+    value: payload,
+    size: state.size,
+    background: state.colorLight,
+    backgroundAlpha: 1.0,
+    foreground: state.colorDark,
+    foregroundAlpha: 1.0,
+    level: state.correctLevel,
+    padding: Math.round(state.size * 0.04)
   });
 
-  // Render to main interactive Canvas with custom styling and optional Logo
-  setTimeout(() => {
-    const rawImg = elements.hiddenQr.querySelector('img') || elements.hiddenQr.querySelector('canvas');
-    if (!rawImg) return;
-
-    const canvas = elements.qrCanvas;
+  // Overlay Center Logo if uploaded
+  if (state.logoImg) {
     const ctx = canvas.getContext('2d');
-    canvas.width = state.size;
-    canvas.height = state.size;
+    const logoSize = state.size * 0.22;
+    const center = (state.size - logoSize) / 2;
+    const pad = Math.max(6, state.size * 0.018);
 
-    const drawCanvas = () => {
-      // Clear and draw background
-      ctx.fillStyle = state.colorLight;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = state.colorLight;
+    ctx.fillRect(center - pad, center - pad, logoSize + pad * 2, logoSize + pad * 2);
+    ctx.drawImage(state.logoImg, center, center, logoSize, logoSize);
+  }
 
-      // Draw QR image
-      ctx.drawImage(rawImg, 0, 0, state.size, state.size);
-
-      // Draw Overlay Logo if present
-      if (state.logoImg) {
-        const logoSize = state.size * 0.22; // 22% of QR size
-        const center = (state.size - logoSize) / 2;
-
-        // Draw background badge for logo
-        ctx.fillStyle = state.colorLight;
-        ctx.beginPath();
-        ctx.roundRect(center - 4, center - 4, logoSize + 8, logoSize + 8, 8);
-        ctx.fill();
-
-        ctx.drawImage(state.logoImg, center, center, logoSize, logoSize);
-      }
-
-      // Save into history
-      saveToHistory(payload, state.activeType);
-    };
-
-    if (rawImg instanceof HTMLImageElement && !rawImg.complete) {
-      rawImg.onload = drawCanvas;
-    } else {
-      drawCanvas();
-    }
-  }, 50);
+  // Save non-default entries to history
+  if (payload !== 'https://example.com') {
+    saveToHistory(payload, state.activeType);
+  }
 }
 
-// Download PNG Image
+// Export PNG
 function downloadPNG() {
   const canvas = elements.qrCanvas;
   if (!canvas) return;
 
   const link = document.createElement('a');
-  link.download = `qrcode_${Date.now()}.png`;
+  link.download = `qr-studio-${Date.now()}.png`;
   link.href = canvas.toDataURL('image/png');
+  document.body.appendChild(link);
   link.click();
-  showToast('QR Code PNG downloaded!');
+  document.body.removeChild(link);
+  showToast('High-res PNG downloaded');
 }
 
-// Download Vector SVG
+// Export SVG
 function downloadSVG() {
   const payload = getPayload();
   if (!payload) return;
 
-  // Simple SVG generation logic
   const svgSize = state.size;
   const svgContent = `
     <svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}">
       <rect width="100%" height="100%" fill="${state.colorLight}"/>
-      <foreignObject width="100%" height="100%">
-        <img xmlns="http://www.w3.org/1999/xhtml" src="${elements.qrCanvas.toDataURL()}" width="${svgSize}" height="${svgSize}" />
-      </foreignObject>
+      <image href="${elements.qrCanvas.toDataURL('image/png')}" width="${svgSize}" height="${svgSize}" />
     </svg>
-  `;
+  `.trim();
 
   const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  link.download = `qrcode_${Date.now()}.svg`;
+  link.download = `qr-studio-${Date.now()}.svg`;
   link.href = url;
+  document.body.appendChild(link);
   link.click();
+  document.body.removeChild(link);
   URL.revokeObjectURL(url);
-  showToast('SVG generated and downloaded!');
+  showToast('SVG vector exported');
 }
 
 // Copy Image to Clipboard
@@ -307,31 +332,29 @@ async function copyToClipboard() {
       if (!blob) return;
       const item = new ClipboardItem({ 'image/png': blob });
       await navigator.clipboard.write([item]);
-      showToast('QR Code copied to clipboard!');
+      showToast('Copied QR image to clipboard');
     });
   } catch (err) {
-    showToast('Failed to copy. Feature may be unsupported in this browser.', 'error');
+    showToast('Use Download PNG on this browser', 'error');
   }
 }
 
-// Local Storage History Management
+// History Persistence
 function saveToHistory(data, type) {
   if (!data) return;
-
-  // Prevent duplicate consecutive entries
   if (state.history.length > 0 && state.history[0].data === data) return;
 
   const newItem = {
     id: Date.now(),
-    data: data,
-    type: type,
+    data,
+    type,
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   };
 
   state.history.unshift(newItem);
-  if (state.history.length > 10) state.history.pop(); // keep top 10
+  if (state.history.length > 8) state.history.pop();
 
-  localStorage.setItem('qr_history', JSON.stringify(state.history));
+  localStorage.setItem('qr_studio_history', JSON.stringify(state.history));
   renderHistory();
 }
 
@@ -340,7 +363,11 @@ function renderHistory() {
   container.innerHTML = '';
 
   if (state.history.length === 0) {
-    container.innerHTML = `<p class="text-xs text-slate-500 italic py-2">No history recorded yet.</p>`;
+    container.innerHTML = `
+      <div class="text-center py-6 px-3 rounded-2xl border border-dashed border-white/[0.06]">
+        <p class="text-xs text-slate-500">Your generated QR codes will appear here</p>
+      </div>
+    `;
     return;
   }
 
@@ -353,39 +380,37 @@ function renderHistory() {
 
   state.history.forEach((item) => {
     const el = document.createElement('div');
-    el.className = 'flex items-center justify-between p-2 rounded-lg bg-slate-900/50 border border-slate-700/50 hover:border-slate-600 transition text-xs group cursor-pointer';
-    
-    // Label preview text truncation
-    let displayText = item.data;
-    if (displayText.length > 28) displayText = displayText.substring(0, 25) + '...';
+    el.className = 'flex items-center justify-between p-2.5 rounded-xl bg-black/30 hover:bg-white/[0.04] border border-white/[0.05] hover:border-white/[0.1] transition text-xs group cursor-pointer';
+
+    const displayText = item.data.length > 32 ? item.data.substring(0, 29) + '...' : item.data;
 
     el.innerHTML = `
-      <div class="flex items-center gap-2.5 truncate">
-        <i class="fa-solid ${icons[item.type] || 'fa-qrcode'} text-indigo-400 text-xs"></i>
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
+          <i class="fa-solid ${icons[item.type] || 'fa-qrcode'} text-indigo-400 text-[11px]"></i>
+        </div>
         <span class="text-slate-300 font-mono text-[11px] truncate">${escapeHtml(displayText)}</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0 ml-2">
         <span class="text-[10px] text-slate-500">${item.time}</span>
-        <button class="delete-history-btn text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition px-1" data-id="${item.id}">
-          <i class="fa-solid fa-xmark"></i>
+        <button class="delete-history-btn w-6 h-6 rounded-lg flex items-center justify-center text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition" data-id="${item.id}" title="Remove">
+          <i class="fa-solid fa-xmark text-xs"></i>
         </button>
       </div>
     `;
 
-    // Click item to load text into input
     el.addEventListener('click', (e) => {
       if (e.target.closest('.delete-history-btn')) return;
       elements.inputText.value = item.data;
-      elements.tabs[0].click(); // switch to text tab
-      showToast('Loaded item from history!');
+      elements.charCount.textContent = `${item.data.length} chars`;
+      elements.tabs[0].click();
+      showToast('Restored from history');
     });
 
-    // Delete single item button
-    const delBtn = el.querySelector('.delete-history-btn');
-    delBtn.addEventListener('click', (e) => {
+    el.querySelector('.delete-history-btn').addEventListener('click', (e) => {
       e.stopPropagation();
       state.history = state.history.filter(h => h.id !== item.id);
-      localStorage.setItem('qr_history', JSON.stringify(state.history));
+      localStorage.setItem('qr_studio_history', JSON.stringify(state.history));
       renderHistory();
     });
 
@@ -395,14 +420,15 @@ function renderHistory() {
 
 function clearHistory() {
   state.history = [];
-  localStorage.removeItem('qr_history');
+  localStorage.removeItem('qr_studio_history');
   renderHistory();
   showToast('History cleared');
 }
 
-// Reset Entire Form
+// Reset Studio
 function resetForm() {
   elements.inputText.value = '';
+  elements.charCount.textContent = '0 chars';
   elements.wifiSsid.value = '';
   elements.wifiPass.value = '';
   elements.vcardFn.value = '';
@@ -415,47 +441,51 @@ function resetForm() {
   elements.emailBody.value = '';
 
   state.logoImg = null;
-  elements.logoFileName.textContent = 'Upload Logo Image';
-  elements.fgColor.value = '#000000';
-  elements.fgHex.value = '#000000';
-  elements.bgColor.value = '#ffffff';
-  elements.bgHex.value = '#ffffff';
-  state.colorDark = '#000000';
-  state.colorLight = '#ffffff';
+  elements.logoInput.value = '';
+  elements.logoFileName.textContent = 'Add Center Logo';
+  elements.removeLogoBtn.classList.add('hidden');
+
+  state.colorDark = '#090D16';
+  state.colorLight = '#FFFFFF';
+  elements.fgColor.value = '#090D16';
+  elements.fgHex.value = '#090D16';
+  elements.bgColor.value = '#FFFFFF';
+  elements.bgHex.value = '#FFFFFF';
 
   generateQR();
-  showToast('Reset back to defaults');
+  showToast('Studio reset to defaults');
 }
 
-// Utility: Toast Notification
+// Toast Feedback
+let toastTimer;
 function showToast(message, type = 'success') {
+  clearTimeout(toastTimer);
   elements.toastMsg.textContent = message;
-  if (type === 'error') {
-    elements.toastIcon.className = 'fa-solid fa-circle-exclamation text-rose-400';
-  } else {
-    elements.toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
-  }
+  elements.toastIcon.className = type === 'error'
+    ? 'fa-solid fa-circle-exclamation text-rose-400 text-sm'
+    : 'fa-solid fa-circle-check text-emerald-400 text-sm';
 
-  elements.toast.classList.remove('translate-y-20', 'opacity-0');
-  setTimeout(() => {
-    elements.toast.classList.add('translate-y-20', 'opacity-0');
-  }, 2500);
+  elements.toast.classList.remove('translate-y-24', 'opacity-0');
+  toastTimer = setTimeout(() => {
+    elements.toast.classList.add('translate-y-24', 'opacity-0');
+  }, 2400);
 }
 
-// Utility: Debounce Input Events
+// Debounce Utility
 function debounce(func, wait) {
   let timeout;
   return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
     clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
+    timeout = setTimeout(() => func(...args), wait);
   };
 }
 
-// Utility: Escape HTML for string safety
+// HTML Sanitizer
 function escapeHtml(str) {
-  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
 }

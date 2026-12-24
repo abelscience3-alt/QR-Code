@@ -41,18 +41,7 @@
   background-size: 18px 18px;
 }
 
-/* Off-screen rendering container so mobile browsers don't skip layout/canvas generation */
-#qrcode-hidden {
-  position: fixed;
-  left: -9999px;
-  top: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* Crisp responsive QR Canvas */
+/* Crisp Responsive QR Canvas */
 #qr-canvas {
   display: block;
   width: 220px;
