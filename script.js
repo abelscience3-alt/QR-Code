@@ -38,6 +38,7 @@ const elements = {
   logoTriggerBtn: document.getElementById('logo-trigger-btn'),
   removeLogoBtn: document.getElementById('remove-logo-btn'),
   logoFileName: document.getElementById('logo-file-name'),
+  qrFrame: document.getElementById('qr-frame'),
   qrCanvas: document.getElementById('qr-canvas'),
   payloadTypeBadge: document.getElementById('payload-type-badge'),
   downloadPngBtn: document.getElementById('download-png-btn'),
@@ -52,8 +53,8 @@ const elements = {
   toastIcon: document.getElementById('toast-icon')
 };
 
-// Initialize App
-document.addEventListener('DOMContentLoaded', () => {
+// Initialize App after all scripts are loaded
+window.addEventListener('load', () => {
   setupEventListeners();
   renderHistory();
   generateQR();
@@ -97,7 +98,7 @@ function setupEventListeners() {
   ];
 
   inputs.forEach(input => {
-    input.addEventListener('input', debounce(generateQR, 150));
+    input.addEventListener('input', debounce(generateQR, 120));
   });
 
   // Quick Theme Swatches
@@ -163,7 +164,7 @@ function setupEventListeners() {
   elements.qrSize.addEventListener('input', (e) => {
     state.size = parseInt(e.target.value, 10);
     elements.sizeValue.textContent = `${state.size} × ${state.size} px`;
-    debounce(generateQR, 60)();
+    debounce(generateQR, 50)();
   });
 
   // Logo Upload & Removal
@@ -243,7 +244,18 @@ function getPayload() {
   }
 }
 
-// Synchronous, Direct-to-Canvas QR Renderer (100% Mobile & Desktop Compatible)
+// Compute QR Matrix directly in JS (Zero DOM side effects, works on every device)
+function buildQrMatrix(payload, level) {
+  if (typeof window.qrcode !== 'function') {
+    throw new Error('QR library not loaded');
+  }
+  const qr = window.qrcode(0, level); // 0 = auto-detect minimum version
+  qr.addData(payload);
+  qr.make();
+  return qr;
+}
+
+// Direct Canvas Renderer using pure 2D fillRect()
 function generateQR() {
   const payload = getPayload();
 
@@ -253,36 +265,63 @@ function generateQR() {
   }
   elements.emptyState.classList.add('hidden');
 
-  const canvas = elements.qrCanvas;
+  try {
+    const qr = buildQrMatrix(payload, state.correctLevel);
+    const moduleCount = qr.getModuleCount();
 
-  // Render synchronously directly onto the visible canvas using QRious
-  new QRious({
-    element: canvas,
-    value: payload,
-    size: state.size,
-    background: state.colorLight,
-    backgroundAlpha: 1.0,
-    foreground: state.colorDark,
-    foregroundAlpha: 1.0,
-    level: state.correctLevel,
-    padding: Math.round(state.size * 0.04)
-  });
-
-  // Overlay Center Logo if uploaded
-  if (state.logoImg) {
+    const canvas = elements.qrCanvas;
     const ctx = canvas.getContext('2d');
-    const logoSize = state.size * 0.22;
-    const center = (state.size - logoSize) / 2;
-    const pad = Math.max(6, state.size * 0.018);
+    const size = state.size;
 
+    canvas.width = size;
+    canvas.height = size;
+
+    // Match outer card frame background to selected QR background color
+    if (elements.qrFrame) {
+      elements.qrFrame.style.backgroundColor = state.colorLight;
+    }
+
+    // 1. Paint solid background
     ctx.fillStyle = state.colorLight;
-    ctx.fillRect(center - pad, center - pad, logoSize + pad * 2, logoSize + pad * 2);
-    ctx.drawImage(state.logoImg, center, center, logoSize, logoSize);
-  }
+    ctx.fillRect(0, 0, size, size);
 
-  // Save non-default entries to history
-  if (payload !== 'https://example.com') {
-    saveToHistory(payload, state.activeType);
+    // 2. Calculate quiet zone (2 modules padding on each side) & crisp cell size
+    const quietZone = 2;
+    const totalCells = moduleCount + quietZone * 2;
+    const cellSize = size / totalCells;
+
+    // 3. Draw every dark QR module directly with fillRect
+    ctx.fillStyle = state.colorDark;
+    for (let row = 0; row < moduleCount; row++) {
+      for (let col = 0; col < moduleCount; col++) {
+        if (qr.isDark(row, col)) {
+          const x = Math.floor((col + quietZone) * cellSize);
+          const y = Math.floor((row + quietZone) * cellSize);
+          const w = Math.ceil(cellSize);
+          const h = Math.ceil(cellSize);
+          ctx.fillRect(x, y, w, h);
+        }
+      }
+    }
+
+    // 4. Overlay Center Logo if uploaded
+    if (state.logoImg) {
+      const logoSize = size * 0.22;
+      const center = (size - logoSize) / 2;
+      const pad = Math.max(6, size * 0.018);
+
+      ctx.fillStyle = state.colorLight;
+      ctx.fillRect(center - pad, center - pad, logoSize + pad * 2, logoSize + pad * 2);
+      ctx.drawImage(state.logoImg, center, center, logoSize, logoSize);
+    }
+
+    // 5. Save non-default entries to history
+    if (payload !== 'https://example.com') {
+      saveToHistory(payload, state.activeType);
+    }
+  } catch (err) {
+    console.error('QR generation failed:', err);
+    showToast('Check internet connection for QR library', 'error');
   }
 }
 
@@ -300,29 +339,50 @@ function downloadPNG() {
   showToast('High-res PNG downloaded');
 }
 
-// Export SVG
+// Export True Crisp Vector SVG
 function downloadSVG() {
   const payload = getPayload();
   if (!payload) return;
 
-  const svgSize = state.size;
-  const svgContent = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}">
-      <rect width="100%" height="100%" fill="${state.colorLight}"/>
-      <image href="${elements.qrCanvas.toDataURL('image/png')}" width="${svgSize}" height="${svgSize}" />
-    </svg>
-  `.trim();
+  try {
+    const qr = buildQrMatrix(payload, state.correctLevel);
+    const moduleCount = qr.getModuleCount();
+    const quietZone = 2;
+    const totalCells = moduleCount + quietZone * 2;
+    const svgSize = state.size;
+    const cellSize = svgSize / totalCells;
 
-  const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.download = `qr-studio-${Date.now()}.svg`;
-  link.href = url;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-  showToast('SVG vector exported');
+    let rects = '';
+    for (let row = 0; row < moduleCount; row++) {
+      for (let col = 0; col < moduleCount; col++) {
+        if (qr.isDark(row, col)) {
+          const x = ((col + quietZone) * cellSize).toFixed(2);
+          const y = ((row + quietZone) * cellSize).toFixed(2);
+          const s = (cellSize + 0.05).toFixed(2);
+          rects += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${state.colorDark}"/>`;
+        }
+      }
+    }
+
+    const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${svgSize}" height="${svgSize}" viewBox="0 0 ${svgSize} ${svgSize}">
+  <rect width="100%" height="100%" fill="${state.colorLight}"/>
+  ${rects}
+</svg>`;
+
+    const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.download = `qr-studio-${Date.now()}.svg`;
+    link.href = url;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast('True vector SVG exported');
+  } catch (err) {
+    showToast('Unable to export SVG', 'error');
+  }
 }
 
 // Copy Image to Clipboard
