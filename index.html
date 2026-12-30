@@ -1,40 +1,49 @@
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="google-site-verification" content="fVTd_yWzErHElR5Phy5827_-JceHofSL9SQTwKmdxqQ" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>QR Studio — Modern QR Code Generator</title>
-  <meta id="meta-description" name="description" content="Generate high-resolution QR codes for URLs, text, Wi-Fi networks, vCard contacts, and emails with PNG and SVG export.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Free QR Code Generator Online | QR Studio</title>
+  <meta id="meta-description" name="description" content="Create free QR codes online for links, text, Wi-Fi, contacts, and email. Customize colors, add a logo, and download high-resolution PNG or SVG QR codes.">
   <meta name="robots" content="index, follow">
-  <link id="canonical-link" rel="canonical" href="./">
+  <link id="canonical-link" rel="canonical" href="https://qrcode70.vercel.app/">
 
-  <!-- Open Graph / GEO & Social -->
+  <!-- Open Graph and Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="QR Studio — Modern QR Code Generator">
-  <meta id="og-description" property="og:description" content="Generate high-resolution QR codes for URLs, text, Wi-Fi networks, vCard contacts, and emails.">
-  <meta id="og-url" property="og:url" content="./">
+  <meta property="og:title" content="Free QR Code Generator Online | QR Studio">
+  <meta id="og-description" property="og:description" content="Create QR codes for links, text, Wi-Fi, contacts, and email. Customize the design and export PNG or SVG files.">
+  <meta id="og-url" property="og:url" content="https://qrcode70.vercel.app/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#07090E">
 
-  <!-- Schema.org Structured Data (synced dynamically in script.js) -->
+  <!-- Structured Data -->
   <script id="schema-jsonld" type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": "https://qrcode70.vercel.app/#webapp",
+    "url": "https://qrcode70.vercel.app/",
     "name": "QR Studio",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any",
     "browserRequirements": "Requires JavaScript and HTML5 Canvas",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-    "description": "Client-side QR code generator supporting URLs, Wi-Fi credentials, vCards, and emails with PNG and SVG export."
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "A free browser-based QR code generator for links, text, Wi-Fi networks, contact cards, and email. Customize colors, add a logo, and export PNG or SVG files."
   }
   </script>
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -52,26 +61,30 @@
 
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Pure Matrix QR Generator -->
+
+  <!-- QR Code Generator Library -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <!-- Custom Styles -->
+
+  <!-- Your Existing Styles -->
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body class="bg-[#07090E] text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-200 relative overflow-x-hidden">
 
-  <!-- Ambient Background Glows -->
+  <!-- Ambient Background -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
     <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/15 rounded-full blur-[120px]"></div>
     <div class="absolute top-1/3 -right-40 w-96 h-96 bg-violet-600/10 rounded-full blur-[120px]"></div>
   </div>
 
-  <!-- Top Navigation Bar -->
+  <!-- Navigation -->
   <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-[#07090E]/80 backdrop-blur-xl">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
         <div class="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/20">
           <i class="fa-solid fa-qrcode text-lg"></i>
         </div>
+
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">QR Studio</h1>
@@ -93,10 +106,10 @@
   <!-- Main Workspace -->
   <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-    <!-- Left Column: Configuration Studio (7 cols) -->
+    <!-- Left Column: Configuration Studio -->
     <div class="lg:col-span-7 flex flex-col gap-6">
 
-      <!-- Step 1: Content & Type Card -->
+      <!-- Step 1: Content and Type -->
       <section class="glass-card rounded-3xl p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2.5">
@@ -106,35 +119,41 @@
           <span class="text-[11px] text-slate-500 font-medium">Auto-updates live</span>
         </div>
 
-        <!-- Segmented Control Tabs -->
+        <!-- QR Type Tabs -->
         <div class="grid grid-cols-4 gap-1.5 p-1.5 bg-black/40 rounded-2xl border border-white/[0.06] mb-6" id="type-tabs">
+
           <button data-type="text" class="tab-btn active flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs font-semibold transition-all">
             <i class="fa-solid fa-link text-xs"></i>
             <span>Link / Text</span>
           </button>
+
           <button data-type="wifi" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all">
             <i class="fa-solid fa-wifi text-xs"></i>
             <span>Wi-Fi</span>
           </button>
+
           <button data-type="vcard" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all">
             <i class="fa-solid fa-address-card text-xs"></i>
             <span>Contact</span>
           </button>
+
           <button data-type="email" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-slate-200 transition-all">
             <i class="fa-solid fa-envelope text-xs"></i>
             <span>Email</span>
           </button>
+
         </div>
 
         <!-- Dynamic Input Forms -->
         <div id="form-container">
 
-          <!-- Text / URL -->
+          <!-- Text and URL -->
           <div id="form-text" class="input-form space-y-2.5">
             <div class="flex items-center justify-between">
               <label for="input-text" class="text-xs font-medium text-slate-300">Destination URL or Text</label>
               <span id="char-count" class="text-[11px] font-mono text-slate-500">0 chars</span>
             </div>
+
             <textarea id="input-text" rows="3" class="studio-input w-full rounded-2xl p-3.5 text-sm leading-relaxed resize-none" placeholder="https://yourwebsite.com or type any text..."></textarea>
           </div>
 
@@ -147,14 +166,16 @@
                 <input type="text" id="wifi-ssid" class="studio-input w-full rounded-xl pl-9 pr-3.5 py-2.5 text-sm" placeholder="e.g. Studio_Guest_5G">
               </div>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+                <label for="wifi-pass" class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
                 <div class="relative">
                   <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
                   <input type="text" id="wifi-pass" class="studio-input w-full rounded-xl pl-9 pr-3.5 py-2.5 text-sm" placeholder="Network password">
                 </div>
               </div>
+
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Security Type</label>
                 <select id="wifi-enc" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm">
@@ -166,28 +187,32 @@
             </div>
           </div>
 
-          <!-- vCard -->
+          <!-- Contact / vCard -->
           <div id="form-vcard" class="input-form hidden space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">First Name</label>
                 <input type="text" id="vcard-fn" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="Alex">
               </div>
+
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Last Name</label>
                 <input type="text" id="vcard-ln" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="Morgan">
               </div>
             </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Phone Number</label>
                 <input type="tel" id="vcard-phone" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="+251 911 000 000">
               </div>
+
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
                 <input type="email" id="vcard-email" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="alex@company.com">
               </div>
             </div>
+
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1.5">Company / Role</label>
               <input type="text" id="vcard-org" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="Design Studio">
@@ -201,11 +226,13 @@
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Recipient Email</label>
                 <input type="email" id="email-to" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="hello@domain.com">
               </div>
+
               <div>
                 <label class="block text-xs font-medium text-slate-300 mb-1.5">Subject Line</label>
                 <input type="text" id="email-sub" class="studio-input w-full rounded-xl px-3.5 py-2.5 text-sm" placeholder="Project Inquiry">
               </div>
             </div>
+
             <div>
               <label class="block text-xs font-medium text-slate-300 mb-1.5">Pre-filled Message</label>
               <textarea id="email-body" rows="2" class="studio-input w-full rounded-xl p-3 text-sm resize-none" placeholder="Hi there, I'd like to connect..."></textarea>
@@ -215,14 +242,15 @@
         </div>
       </section>
 
-      <!-- Step 2: Appearance & Branding Card -->
+      <!-- Step 2: Appearance and Branding -->
       <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-6">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-bold flex items-center justify-center">2</span>
             <h2 class="text-sm font-semibold text-white tracking-tight">Appearance &amp; Branding</h2>
           </div>
-          <!-- Quick Theme Swatches -->
+
+          <!-- Quick Color Themes -->
           <div class="flex items-center gap-1.5" title="Quick Color Themes">
             <button type="button" class="theme-swatch w-5 h-5 rounded-full border border-white/20 bg-[#090D16] ring-2 ring-indigo-500 ring-offset-2 ring-offset-[#0E121B]" data-fg="#090D16" data-bg="#FFFFFF" aria-label="Classic Dark"></button>
             <button type="button" class="theme-swatch w-5 h-5 rounded-full border border-white/20 bg-[#312E81]" data-fg="#312E81" data-bg="#EEF2FF" aria-label="Indigo Soft"></button>
@@ -234,6 +262,7 @@
 
         <!-- Color Pickers -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
           <div class="p-3.5 rounded-2xl bg-black/25 border border-white/[0.05]">
             <label class="block text-[11px] font-medium text-slate-400 mb-2">Foreground (Dots)</label>
             <div class="flex items-center gap-2.5">
@@ -249,18 +278,21 @@
               <input type="text" id="bg-color-hex" value="#FFFFFF" maxlength="7" class="studio-input w-full rounded-xl px-3 py-2 text-xs font-mono uppercase">
             </div>
           </div>
+
         </div>
 
-        <!-- Logo Upload & Error Correction -->
+        <!-- Logo Upload and Error Correction -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-medium text-slate-300 mb-1.5">Center Brand Logo</label>
             <input type="file" id="logo-input" accept="image/*" class="hidden">
+
             <div class="flex items-center gap-2">
               <button type="button" id="logo-trigger-btn" class="flex-1 studio-input hover:border-indigo-500/50 rounded-xl py-2.5 px-3 text-xs text-slate-300 flex items-center justify-center gap-2 transition cursor-pointer truncate">
                 <i class="fa-solid fa-image text-indigo-400"></i>
                 <span id="logo-file-name" class="truncate">Add Center Logo</span>
               </button>
+
               <button type="button" id="remove-logo-btn" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 text-xs transition" title="Remove Logo">
                 <i class="fa-solid fa-xmark"></i>
               </button>
@@ -278,41 +310,42 @@
           </div>
         </div>
 
-        <!-- Export Resolution Slider -->
+        <!-- Export Resolution -->
         <div class="pt-4 border-t border-white/[0.06]">
           <div class="flex items-center justify-between text-xs mb-2.5">
             <span class="text-slate-300 font-medium">Export Resolution</span>
             <span id="size-value" class="px-2.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-300 font-mono text-[11px] font-semibold border border-indigo-500/20">400 × 400 px</span>
           </div>
+
           <input type="range" id="qr-size" min="200" max="1000" step="20" value="400" class="studio-slider w-full">
         </div>
       </section>
 
     </div>
 
-    <!-- Right Column: Live Preview Stage & History (5 cols) -->
+    <!-- Right Column: Live Preview and History -->
     <div class="lg:col-span-5 flex flex-col gap-6 lg:sticky lg:top-24">
 
-      <!-- Preview Stage Card -->
+      <!-- Preview Stage -->
       <section class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col items-center relative overflow-hidden">
-        
-        <!-- Top Status Header -->
+
         <div class="w-full flex items-center justify-between mb-5">
           <span class="text-xs font-semibold text-slate-300 flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
             Live Preview
           </span>
+
           <span id="payload-type-badge" class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-lg bg-white/[0.05] text-slate-400 border border-white/[0.06]">
             URL / TEXT
           </span>
         </div>
 
-        <!-- QR Canvas Stage -->
+        <!-- QR Canvas -->
         <div class="w-full py-6 px-4 rounded-2xl bg-[#0B0E17] border border-white/[0.06] flex flex-col items-center justify-center relative qr-stage-grid">
           <div id="qr-frame" class="relative p-3.5 rounded-2xl bg-white shadow-2xl shadow-black/60 ring-1 ring-black/5 transition-transform duration-300 hover:scale-[1.01]">
+
             <canvas id="qr-canvas" width="400" height="400" class="rounded-lg"></canvas>
 
-            <!-- Empty State Overlay -->
             <div id="empty-state" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 rounded-2xl p-5 text-center backdrop-blur-sm">
               <div class="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mb-3">
                 <i class="fa-solid fa-qrcode text-xl text-slate-500"></i>
@@ -321,12 +354,14 @@
               <p class="text-[11px] text-slate-500 mt-1">Fill in the fields to generate your QR code</p>
             </div>
           </div>
+
           <p class="text-[11px] text-slate-500 mt-3.5 flex items-center gap-1.5">
-            <i class="fa-solid fa-mobile-screen text-slate-400"></i> Point camera to test scan anytime
+            <i class="fa-solid fa-mobile-screen text-slate-400"></i>
+            Point camera to test scan anytime
           </p>
         </div>
 
-        <!-- Primary & Secondary Export Actions -->
+        <!-- Export Actions -->
         <div class="w-full space-y-2.5 mt-5">
           <button id="download-png-btn" class="w-full flex items-center justify-center gap-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold py-3.5 px-5 rounded-2xl shadow-lg shadow-indigo-600/25 ring-1 ring-white/15 transition-all active:scale-[0.98] text-sm">
             <i class="fa-solid fa-arrow-down-to-bracket"></i>
@@ -347,13 +382,14 @@
         </div>
       </section>
 
-      <!-- Recent History Card -->
+      <!-- Recent History -->
       <section class="glass-card rounded-3xl p-5">
         <div class="flex items-center justify-between mb-3.5">
           <h3 class="text-xs font-semibold text-slate-300 flex items-center gap-2">
             <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>
             <span>Recent Codes</span>
           </h3>
+
           <button id="clear-history-btn" class="text-[11px] font-medium text-slate-500 hover:text-rose-400 transition">Clear all</button>
         </div>
 
@@ -363,8 +399,90 @@
       </section>
 
     </div>
-
   </main>
+
+  <!-- Helpful Content for Visitors and Search Engines -->
+  <section class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pb-12" aria-labelledby="about-qr-studio">
+    <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-8">
+
+      <div class="max-w-3xl">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-indigo-400 mb-2">Simple, free and online</p>
+
+        <h2 id="about-qr-studio" class="text-xl sm:text-2xl font-bold text-white">Create a custom QR code in seconds</h2>
+
+        <p class="mt-3 text-sm leading-7 text-slate-300">
+          QR Studio is a free online QR code generator. Create a code for a website link, plain text, a Wi-Fi network, contact details, or an email message. Customize its colors, add a center logo, and download the result as a PNG image or SVG file.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-base font-semibold text-white">How to make a QR code</h3>
+
+          <ol class="mt-3 list-decimal list-inside space-y-2 text-sm leading-6 text-slate-300">
+            <li>Choose the type of information you want to share.</li>
+            <li>Enter your link, text, Wi-Fi details, contact, or email information.</li>
+            <li>Customize the colors and, if you want, add a logo.</li>
+            <li>Scan the preview with a phone to test it.</li>
+            <li>Download your QR code as a PNG or SVG file.</li>
+          </ol>
+        </div>
+
+        <div>
+          <h3 class="text-base font-semibold text-white">What can you create?</h3>
+
+          <ul class="mt-3 space-y-2 text-sm leading-6 text-slate-300">
+            <li><strong class="text-slate-100">Website and text:</strong> Share a web address or a short message.</li>
+            <li><strong class="text-slate-100">Wi-Fi:</strong> Let guests connect by scanning network details.</li>
+            <li><strong class="text-slate-100">Contact:</strong> Share contact information in a vCard format.</li>
+            <li><strong class="text-slate-100">Email:</strong> Open a pre-filled email in a compatible email app.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Frequently Asked Questions -->
+      <div>
+        <h3 class="text-base font-semibold text-white">Frequently asked questions</h3>
+
+        <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+            <h4 class="text-sm font-semibold text-white">Is QR Studio free?</h4>
+            <p class="mt-2 text-sm leading-6 text-slate-300">
+              Yes. You can create and download QR codes with the tools available on this page at no charge.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+            <h4 class="text-sm font-semibold text-white">Can I customize my QR code?</h4>
+            <p class="mt-2 text-sm leading-6 text-slate-300">
+              Yes. You can change the foreground and background colors, choose a preset theme, and add a logo in the center.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+            <h4 class="text-sm font-semibold text-white">What is the difference between PNG and SVG?</h4>
+            <p class="mt-2 text-sm leading-6 text-slate-300">
+              PNG is a common image format. SVG is a vector format that can be resized without losing sharpness.
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
+            <h4 class="text-sm font-semibold text-white">Should I test my QR code before printing?</h4>
+            <p class="mt-2 text-sm leading-6 text-slate-300">
+              Always scan it with a phone before sharing or printing. Keep strong contrast between the code and its background, especially when using a logo.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <p class="text-xs leading-5 text-slate-500">
+        Tip: QR codes can be scanned by most modern phone cameras. The action after scanning depends on the information stored in the code and the apps installed on the device.
+      </p>
+
+    </div>
+  </section>
 
   <!-- Floating Toast Notification -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:right-6 sm:translate-x-0 bg-[#131825]/95 backdrop-blur-xl border border-white/10 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 translate-y-24 opacity-0 transition-all duration-300 z-50 pointer-events-none">
@@ -374,5 +492,6 @@
 
   <!-- Application Script -->
   <script src="script.js"></script>
+
 </body>
 </html>
