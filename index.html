@@ -4,6 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>QR Studio — Modern QR Code Generator</title>
+  <meta id="meta-description" name="description" content="Generate high-resolution QR codes for URLs, text, Wi-Fi networks, vCard contacts, and emails with PNG and SVG export.">
+  <meta name="robots" content="index, follow">
+  <link id="canonical-link" rel="canonical" href="./">
+
+  <!-- Open Graph / GEO & Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="QR Studio — Modern QR Code Generator">
+  <meta id="og-description" property="og:description" content="Generate high-resolution QR codes for URLs, text, Wi-Fi networks, vCard contacts, and emails.">
+  <meta id="og-url" property="og:url" content="./">
+
+  <!-- Schema.org Structured Data (synced dynamically in script.js) -->
+  <script id="schema-jsonld" type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "QR Studio",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Client-side QR code generator supporting URLs, Wi-Fi credentials, vCards, and emails with PNG and SVG export."
+  }
+  </script>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,7 +51,7 @@
 
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Pure Matrix QR Generator (Zero DOM/Canvas side-effects, 100% Cross-Device Reliable) -->
+  <!-- Pure Matrix QR Generator -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css">
@@ -77,7 +100,7 @@
         <div class="flex items-center justify-between mb-4">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-bold flex items-center justify-center">1</span>
-            <h2 class="text-sm font-semibold text-white tracking-tight">Content & Format</h2>
+            <h2 class="text-sm font-semibold text-white tracking-tight">Content &amp; Format</h2>
           </div>
           <span class="text-[11px] text-slate-500 font-medium">Auto-updates live</span>
         </div>
@@ -196,7 +219,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
             <span class="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 text-xs font-bold flex items-center justify-center">2</span>
-            <h2 class="text-sm font-semibold text-white tracking-tight">Appearance & Branding</h2>
+            <h2 class="text-sm font-semibold text-white tracking-tight">Appearance &amp; Branding</h2>
           </div>
           <!-- Quick Theme Swatches -->
           <div class="flex items-center gap-1.5" title="Quick Color Themes">
